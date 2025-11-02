@@ -1,7 +1,11 @@
 // src/App.jsx
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { useAuth } from './context/AuthContext'; // To check if user is logged in
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { Container } from '@mui/material';
+import { useAuth } from './context/AuthContext';
+import theme from './theme';
 
 // --- Page Components ---
 import FeedPage from './pages/FeedPage.jsx';
@@ -23,8 +27,11 @@ function App() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="App">
-      <Routes>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Container maxWidth="lg">
+        <div className="App">
+          <Routes>
         {/* --- PUBLIC ROUTES ---
           These are visible to everyone.
         */}
@@ -62,7 +69,9 @@ function App() {
           } 
         />
       </Routes>
-    </div>
+        </div>
+      </Container>
+    </ThemeProvider>
   );
 }
 

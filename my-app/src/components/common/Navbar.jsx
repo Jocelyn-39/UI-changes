@@ -1,122 +1,156 @@
-// src/components/common/Navbar.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext.jsx'; 
+import { AppBar, Toolbar, Typography, Button, IconButton, InputBase, Select, MenuItem } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import SearchIcon from '@mui/icons-material/Search';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import HubIcon from '@mui/icons-material/Hub';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-// Placeholder Icon (NotificationIcon remains the same)
-const NotificationIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-  </svg>
-);
+const StyledAppBar = styled(AppBar)({
+  background: '#fff',
+  boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+});
+
+const Search = styled('div')(({ theme }) => ({
+  position: 'relative',
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: '#f1f3f4',
+  marginRight: theme.spacing(2),
+  marginLeft: 0,
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  padding: theme.spacing(0.5, 2),
+  [theme.breakpoints.up('sm')]: {
+    marginLeft: theme.spacing(3),
+    width: 'auto',
+  },
+}));
 
 function Navbar() {
-  // --- New State for Search ---
   const [searchTerm, setSearchTerm] = useState('');
-  // State for the dropdown: default is 'users'
-  const [searchCategory, setSearchCategory] = useState('users'); 
-  // ----------------------------
-  const { currentUser, logout } = useAuth();
-  const navigate = useNavigate();
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [searchCategory, setSearchCategory] = useState('users');
+  const { currentUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const [showNotifications, setShowNotifications] = useState(false);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login'); 
-  };
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
-  const toggleNotifications = () => {
-    setShowNotifications(!showNotifications);
-  };
+  const toggleNotifications = () => {
+    setShowNotifications(!showNotifications);
+  };
 
-  // --- Search Submission Handler (MODIFIED) ---
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmedQuery = searchTerm.trim();
     
     if (trimmedQuery) {
-      // Navigate to the SearchPage, using the selected category and query
       navigate(`/search?cat=${searchCategory}&q=${trimmedQuery}`);
       setSearchTerm('');
     }
   };
-  // ------------------------------------
 
-  return (
-    <nav className="navbar">
-      <div className="navbar-logo">
-        <Link to="/">DuplinkedIn</Link>
-      </div>
-      
-      {/* --- Search Form (Functional, Only visible when logged in) --- */}
-      {currentUser && (
-        <form className="navbar-search" onSubmit={handleSearchSubmit}>
-          
-          {/* NEW DROPDOWN SELECT */}
-          <select 
-            value={searchCategory} 
-            onChange={(e) => setSearchCategory(e.target.value)}
-            className="search-category-select"
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px 0 0 4px', background: '#f5f5f5', marginRight: '-1px' }}
-          >
-            <option value="users">Users</option>
-            <option value="posts">Posts</option>
-            <option value="hashtags">Hashtags</option>
-          </select>
-          {/* END NEW DROPDOWN */}
+  return (
+    <StyledAppBar position="sticky">
+      <Toolbar>
+        <IconButton edge="start" color="primary" aria-label="logo">
+          <HubIcon fontSize="large" />
+        </IconButton>
+        <Typography
+          variant="h6"
+          component={Link}
+          to="/"
+          sx={{
+            flexGrow: 1,
+            color: '#0a66c2',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          DupLinkedIn
+        </Typography>
 
-          <input 
-            type="search" 
-            placeholder={`Search ${searchCategory}...`}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: '200px', borderRadius: '0 4px 4px 0' }}
-          />
-          <button type="submit" className="search-button" style={{display: 'none'}}>
-            Search
-          </button>
-        </form>
-      )}
-      {/* ----------------------------------------------------------------- */}
-      
-      <div className="navbar-links">
-        {currentUser ? (
-          // ... LOGGED IN LINKS (Profile, Logout, etc. - UNCHANGED) ...
-          <>
-            <button 
-              className="navbar-icon-button" 
-              onClick={toggleNotifications}
-              title="Notifications"
-            >
-              <NotificationIcon />
-              {showNotifications && (
-                <div className="notification-dropdown">
-                  <p>Notifications coming soon!</p>
-                </div>
-              )}
-            </button>
-
-            <Link 
-              to={`/profile/${currentUser.userId}`}
-              className="navbar-button"
-            >
-              Profile
-            </Link>
-            <button onClick={handleLogout} className="navbar-button-logout">
-              Logout
-            </button>
-          </>
-        ) : (
-          // --- User is LOGGED OUT (UNCHANGED) ---
-          <>
-            <Link to="/login" className="navbar-button">Login</Link>
-            <Link to="/register" className="navbar-button" style={{backgroundColor: 'var(--secondary-teal)'}}>Register</Link>
-          </>
-        )}
-      </div>
-    </nav>
-  );
+        {currentUser && (
+          <Search>
+            <Select
+              value={searchCategory}
+              onChange={(e) => setSearchCategory(e.target.value)}
+              variant="standard"
+              sx={{ mr: 1, minWidth: 120 }}
+            >
+              <MenuItem value="users">Users</MenuItem>
+              <MenuItem value="posts">Posts</MenuItem>
+              <MenuItem value="hashtags">Hashtags</MenuItem>
+            </Select>
+            <InputBase
+              placeholder={`Search ${searchCategory}...`}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearchSubmit(e);
+                }
+              }}
+              sx={{ ml: 1, flex: 1 }}
+            />
+            <IconButton type="submit" onClick={handleSearchSubmit}>
+              <SearchIcon />
+            </IconButton>
+          </Search>
+        )}
+        
+        {currentUser ? (
+          <>
+            <IconButton
+              color="primary"
+              onClick={toggleNotifications}
+              sx={{ mr: 2 }}
+            >
+              <NotificationsIcon />
+            </IconButton>
+            <Button
+              component={Link}
+              to={`/profile/${currentUser.userId}`}
+              color="primary"
+              sx={{ mr: 2 }}
+            >
+              Profile
+            </Button>
+            <Button
+              onClick={handleLogout}
+              variant="outlined"
+              color="primary"
+            >
+              Logout
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              component={Link}
+              to="/login"
+              color="primary"
+              sx={{ mr: 2 }}
+            >
+              Login
+            </Button>
+            <Button
+              component={Link}
+              to="/register"
+              variant="contained"
+              color="primary"
+            >
+              Register
+            </Button>
+          </>
+        )}
+      </Toolbar>
+    </StyledAppBar>
+  );
 }
 
 export default Navbar;

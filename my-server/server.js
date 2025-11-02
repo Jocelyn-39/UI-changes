@@ -16,8 +16,8 @@ app.use(express.json());
 const dbConnection = mysql.createConnection({
   host: 'localhost',
   user: 'root', // Your user
-  password: 'Pa16Mi16MySQL', // Your password
-  database: 'mythreyee_24011102062' // Your database
+  password: 'snucse', // Your password
+  database: 'project' // Your database
 });
 
 dbConnection.connect(err => {
