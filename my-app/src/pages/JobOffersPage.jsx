@@ -2,26 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getJobs } from '../services/api';
-import { useAuth } from '../context/AuthContext'; 
-import Navbar from '../components/common/Navbar.jsx';
-import LeftSidebar from '../components/common/LeftSidebar.jsx';
-
-// Simple function to format date
-const formatDate = (dateString) => {
-  const options = { year: 'numeric', month: 'long', day: 'numeric' };
-  return new Date(dateString).toLocaleDateString(undefined, options);
-};
-
-function JobOffersPage() {
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const { currentUser } = useAuth();
-
-// src/pages/JobOffersPage.jsx
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getJobs } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/common/Navbar.jsx';
 import LeftSidebar from '../components/common/LeftSidebar.jsx';
